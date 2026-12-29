@@ -309,4 +309,9 @@
       proton-ge-bin
     ];
   };
+
+  # WezTerm config lives in this repo (wezterm/) and is linked into ~/.config
+  systemd.user.tmpfiles.rules = [
+    "L+ %h/.config/wezterm - - - - /home/evaniel/config/wezterm"
+  ];
 }

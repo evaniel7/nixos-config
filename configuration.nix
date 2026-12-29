@@ -311,7 +311,9 @@
   };
 
   # WezTerm config lives in this repo (wezterm/) and is linked into ~/.config
+  # Dotfiles kept in this repo and linked into $HOME
   systemd.user.tmpfiles.rules = [
     "L+ %h/.config/wezterm - - - - /home/evaniel/config/wezterm"
+    "L+ %h/.zshrc - - - - /home/evaniel/config/zsh/.zshrc"
   ];
 }

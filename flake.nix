@@ -9,24 +9,29 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # nixcord.url = "github:FlameFlag/nixcord"; 
+    nixvim.url = "github:nix-community/nixvim";
+
+    # nixcord.url = "github:FlameFlag/nixcord";
   };
 
   
 
-  outputs = { self, nixpkgs ,...}@inputs: 
+  outputs = { self, nixpkgs ,...}@inputs:
   let
 
       system = "x86_64-linux";
-      pkgs = import nixpkgs { config.allowUnfree = true; inherit system;};
-  in 
+  in
   {
     nixosConfigurations.default = nixpkgs.lib.nixosSystem {
-      inherit pkgs system; 
+      inherit system;
       specialArgs = {
         inherit inputs system;
-      }; 
+      };
       modules = [
+        # put nixpkgs config here (NOT via externally created pkgs)
+        ({ ... }: { nixpkgs.config.allowUnfree = true; })
+
+        inputs.nixvim.nixosModules.nixvim
         ./configuration.nix
       ];
     };

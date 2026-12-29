@@ -9,6 +9,9 @@
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
       # inputs.nixcord.nixosModules.nixcord
+      ./mail.nix
+      ./nixvim.nix
+      ./nix-ld.nix
     ];
 
   # systemd-boot
@@ -22,7 +25,7 @@
   boot.loader.systemd-boot.configurationLimit = 3;
 
 
-  networking.hostName = "thinkbook"; # Define your hostname.
+  networking.hostName = "stratos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
   # Configure network proxy if necessary
@@ -63,8 +66,14 @@
   # You can disable this if you're only using the Wayland session.
   services.xserver.enable = true;
 
+  #enable hyprland
+  programs.hyprland.enable = true;
+
   # Enable the KDE Plasma Desktop Environment.
   services.displayManager.sddm.enable = true;
+
+  # Hyprland default session instead of plasma
+  services.displayManager.defaultSession = "hyprland";
 
   services.desktopManager.plasma6.enable = true;
 
@@ -127,7 +136,7 @@
   users.users.evaniel = {
     isNormalUser = true;
     description = "Evan Harnak ";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "docker"];
     packages = with pkgs; [
       kdePackages.kate
     #  thunderbird
@@ -157,19 +166,16 @@
   # $ nix search wget
   environment.systemPackages = with pkgs;[
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.    
-
+    # virtualbox
   # tool
     wget
+    sshfs
+    moonlight-qt
+    # maris recommends zfs
     fastfetch 
     btop
-    (vesktop.overrideAttrs (old: {
-      patches = (old.patches or []) ++ [
-        (fetchpatch {
-          url = "https://github.com/Vencord/Vesktop/pull/1251.patch";
-          hash = "sha256-WmnXRISB1vfnbvSXJlD6sGkl5HSBTHpye+ezLyidtHU=";
-        })
-      ];
-    }))
+    vesktop
+    discordo
     gparted
     git
     uv
@@ -193,9 +199,12 @@
     comma
   # work
     tailscale
-  # languages 
+  # languages
     ## racket
     ## gprolog
+    go
+    gopls
+    gotools
   # txt editors and IDEs
     # onlyoffice
       pkgs.onlyoffice-desktopeditors
@@ -223,6 +232,7 @@
     tshark
   # terminal emulator
     kitty
+    wezterm
   # games
     space-cadet-pinball
   # Other system-wide packages
@@ -231,6 +241,8 @@
       requests
       # Add other Python packages here
     ]))
+    claude-code
+    prismlauncher
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
@@ -247,7 +259,7 @@
   virtualisation.docker.enable = true;
 
   # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
+  services.openssh.enable = true;
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];
@@ -276,11 +288,6 @@
   };
 
   users.defaultUserShell = pkgs.zsh;
-
-  programs.neovim = {
-    enable = true;
-    defaultEditor = false;
-  };
 
   # Enable automatic store optimization
   nix.settings.auto-optimise-store = true;
